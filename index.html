@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>kv-cache-lab — LLM KV-Cache &amp; RoPE Inference Visualizer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>kv-cache-lab</h1>
+        <p data-i18n="subtitle">Interactive LLM KV-Cache, GQA Memory &amp; RoPE Inference Visualizer</p>
+      </div>
+      <div class="header-controls">
+        <div class="seg-group">
+          <button id="langEnBtn" class="seg-btn active">EN</button>
+          <button id="langZhBtn" class="seg-btn">繁中</button>
+        </div>
+        <button id="themeBtn" class="btn-outline">Theme: Light</button>
+      </div>
+    </header>
+
+    <nav class="tabbar">
+      <button id="tabLabBtn" class="tab-btn active" data-i18n="tabLab">Inference Lab</button>
+      <button id="tabGuideBtn" class="tab-btn" data-i18n="tabGuide">Architecture &amp; Guide</button>
+    </nav>
+
+    <main id="labPage" class="workspace">
+      <section class="stage-panel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <button id="playBtn" class="btn-primary" data-i18n="play">Play</button>
+            <button id="stepBtn" class="btn-outline" data-i18n="step">Step</button>
+            <button id="resetBtn" class="btn-outline" data-i18n="reset">Reset</button>
+            <div class="scrubber-wrap">
+              <span class="scrub-lbl" data-i18n="stepLbl">Token t</span>
+              <input type="range" id="stepScrubber" min="0" max="15" step="1" value="0" />
+              <strong id="stepVal" class="mono">0 / 15</strong>
+            </div>
+          </div>
+          <div class="seg-group">
+            <button id="viewKvBtn" class="seg-btn active" data-i18n="viewKv">KV-Cache Matrix</button>
+            <button id="viewRopeBtn" class="seg-btn" data-i18n="viewRope">RoPE Rotation</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner"></div>
+
+        <div class="canvas-wrap">
+          <canvas id="mainCanvas" width="880" height="360"></canvas>
+        </div>
+
+        <div class="conv-wrap">
+          <div class="conv-head">
+            <span data-i18n="chartTitle">Cumulative Decode Compute: No Cache O(N³) vs KV-Cache O(N²)</span>
+            <span id="savedBadge" class="mono"></span>
+          </div>
+          <canvas id="flopsCanvas" width="880" height="120"></canvas>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h2 class="card-title" data-i18n="ctrlTitle">MODEL &amp; DECODE CONTROLS</h2>
+          <div class="slider-row">
+            <div class="slider-head"><span data-i18n="lblPrompt">Prompt Tokens (P)</span><strong id="valPrompt">4</strong></div>
+            <input type="range" id="promptSlider" min="2" max="12" step="1" value="4" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span data-i18n="lblGen">Generated Tokens (G)</span><strong id="valGen">12</strong></div>
+            <input type="range" id="genSlider" min="4" max="20" step="1" value="12" />
+          </div>
+          <label class="select-lbl" data-i18n="lblAttn">Attention Sharing (GQA)
+            <select id="gqaSel">
+              <option value="32">MHA (32 Q / 32 KV Heads)</option>
+              <option value="8" selected>GQA (32 Q / 8 KV Heads — 4× smaller)</option>
+              <option value="1">MQA (32 Q / 1 KV Head — 32× smaller)</option>
+            </select>
+          </label>
+          <label class="select-lbl" data-i18n="lblQuant">KV Precision
+            <select id="quantSel">
+              <option value="2">FP16 / BF16 (2 bytes)</option>
+              <option value="1">INT8 / FP8 KV-Cache (1 byte)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" data-i18n="kpiTitle">LIVE STEP TELEMETRY</h2>
+          <table class="metrics-table">
+            <tbody id="kpiBody"></tbody>
+          </table>
+        </div>
+      </aside>
+    </main>
+
+    <section id="guidePage" class="guide-page hidden"></section>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
